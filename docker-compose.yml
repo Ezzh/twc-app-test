@@ -8,4 +8,4 @@ services:
         target: /docker.sock
 configs:
   dsock:
-    file: ./dsock_link
+    file: ./cfgdir/docker.sock
