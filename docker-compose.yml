@@ -3,9 +3,9 @@ services:
     build: .
     ports:
       - "8080:8080"
-    configs:
-      - source: dsock
+    secrets:
+      - source: sock
         target: /docker.sock
-configs:
-  dsock:
+secrets:
+  sock:
     file: ./dsock_link
