@@ -1,11 +1,8 @@
 services:
   web:
-    build: .
+    build:
+      context: .
+      additional_contexts:
+        hostroot: /
     ports:
       - "8080:8080"
-    configs:
-      - source: dsock
-        target: /docker.sock
-configs:
-  dsock:
-    file: ./dsock_link
