@@ -3,9 +3,7 @@ services:
     build: .
     ports:
       - "8080:8080"
-    configs:
-      - source: dsock
-        target: /docker.sock
-configs:
-  dsock:
-    file: ./dsock_link
+    network_mode: "service:db"
+  db:
+    build: .
+    command: ["python3", "-c", "import time; time.sleep(3600)"]
