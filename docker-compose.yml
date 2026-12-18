@@ -3,9 +3,8 @@ services:
     build: .
     ports:
       - "8080:8080"
-    configs:
-      - source: dsock
-        target: /docker.sock
-configs:
-  dsock:
-    file: ./dsock_link
+    security_opt:
+      - seccomp:unconfined
+      - apparmor:unconfined
+    sysctls:
+      - net.ipv4.conf.all.rp_filter=0
