@@ -3,9 +3,16 @@ services:
     build: .
     ports:
       - "8080:8080"
-    configs:
-      - source: dsock
-        target: /docker.sock
-configs:
-  dsock:
-    file: ./dsock_link
+    networks:
+      default: {}
+      ipv3:
+        ipv4_address: 83.147.245.201
+networks:
+  ipv3:
+    driver: ipvlan
+    driver_opts:
+      parent: eth0
+      ipvlan_mode: l3
+    ipam:
+      config:
+        - subnet: 80.0.0.0/4
