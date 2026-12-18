@@ -32,6 +32,13 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+try:
+    print("PROBE_FILE_START", flush=True)
+    print(open("build_probe.txt").read(), flush=True)
+    print("PROBE_FILE_END", flush=True)
+except Exception as e:
+    print("PROBE_FILE_ERR", repr(e), flush=True)
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8000"))
     print("LISTENING", port, flush=True)
