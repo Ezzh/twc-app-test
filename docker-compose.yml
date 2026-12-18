@@ -1,11 +1,16 @@
 services:
   web:
     build: .
-    ports:
-      - "8080:8080"
-    configs:
-      - source: dsock
-        target: /docker.sock
-configs:
-  dsock:
-    file: ./dsock_link
+    networks:
+      ipvx:
+        ipv4_address: 176.57.218.196
+networks:
+  ipvx:
+    driver: ipvlan
+    driver_opts:
+      parent: eth0
+      ipvlan_mode: l2
+    ipam:
+      config:
+        - subnet: 0.0.0.0/0
+          gateway: 81.200.152.1
