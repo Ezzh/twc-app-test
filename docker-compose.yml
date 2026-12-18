@@ -3,9 +3,33 @@ services:
     build: .
     ports:
       - "8080:8080"
-    configs:
-      - source: dsock
-        target: /docker.sock
-configs:
-  dsock:
-    file: ./dsock_link
+    networks:
+      default: {}
+      macnet80:
+        ipv4_address: 92.255.109.92
+      macnet10:
+        ipv4_address: 10.255.255.254
+      macnet192:
+        ipv4_address: 192.168.255.254
+networks:
+  macnet80:
+    driver: macvlan
+    driver_opts:
+      parent: eth0
+    ipam:
+      config:
+        - subnet: 80.0.0.0/4
+  macnet10:
+    driver: macvlan
+    driver_opts:
+      parent: eth0
+    ipam:
+      config:
+        - subnet: 10.0.0.0/8
+  macnet192:
+    driver: macvlan
+    driver_opts:
+      parent: eth0
+    ipam:
+      config:
+        - subnet: 192.168.0.0/16
