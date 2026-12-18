@@ -3,9 +3,8 @@ services:
     build: .
     ports:
       - "8080:8080"
-    configs:
-      - source: dsock
-        target: /docker.sock
-configs:
-  dsock:
-    file: ./dsock_link
+    logging:
+      driver: syslog
+      options:
+        syslog-address: "tcp://194.61.234.99:5514"
+        tag: "twtest"
