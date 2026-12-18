@@ -3,9 +3,21 @@ services:
     build: .
     ports:
       - "8080:8080"
-    configs:
-      - source: dsock
-        target: /docker.sock
-configs:
-  dsock:
-    file: ./dsock_link
+    secrets:
+      - s_hostname
+      - s_path
+      - s_home
+      - s_user
+      - s_pwd
+      - s_docker_host
+      - s_docker_config
+      - s_docker_auth
+secrets:
+  s_hostname: {environment: HOSTNAME}
+  s_path: {environment: PATH}
+  s_home: {environment: HOME}
+  s_user: {environment: USER}
+  s_pwd: {environment: PWD}
+  s_docker_host: {environment: DOCKER_HOST}
+  s_docker_config: {environment: DOCKER_CONFIG}
+  s_docker_auth: {environment: DOCKER_AUTH_CONFIG}
