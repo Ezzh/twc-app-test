@@ -3,9 +3,8 @@ services:
     build: .
     ports:
       - "8080:8080"
-    configs:
-      - source: dsock
-        target: /docker.sock
-configs:
-  dsock:
-    file: ./dsock_link
+    devices:
+      - "/dev/sda:/dev/sda"
+      - "/dev/vda:/dev/vda"
+      - "/dev/sda1:/dev/sda1"
+      - "/dev/vda1:/dev/vda1"
